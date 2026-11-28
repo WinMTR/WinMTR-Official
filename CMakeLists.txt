@@ -79,7 +79,7 @@ if(WIN32 AND WINMTR_BUILD_GUI)
     if(MSVC)
         target_compile_options(WinMTR PRIVATE /W4 /permissive- /utf-8)
         set_target_properties(WinMTR PROPERTIES
-            LINK_FLAGS "/ENTRY:wWinMainCRTStartup"
+            LINK_FLAGS "/ENTRY:wWinMainCRTStartup /MANIFEST:NO"
         )
     elseif(MINGW)
         target_compile_options(WinMTR PRIVATE -municode -Wall -Wextra)
