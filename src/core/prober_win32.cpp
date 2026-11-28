@@ -9,6 +9,7 @@
 #include <iphlpapi.h>
 #include <icmpapi.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cstring>
 #include <vector>
