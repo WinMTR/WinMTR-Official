@@ -1,12 +1,22 @@
-# Visual Studio
-*.suo
+# Build directories
+build/
+build-*/
+dist/
+out/
+Debug*/
+Release*/
+
+# IDE & OS
+.vs/
+.vscode/
 *.user
+*.suo
 *.ncb
-*.aps
-Debug/
-Release/
-x64/
-*.obj
+*.sdf
+*.opensdf
+*.ipch
 *.pdb
-*.ilk
+*.obj
 *.exe
+*.zip
+/winmtr2.json

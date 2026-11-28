@@ -1,0 +1,40 @@
+#include <windows.h>
+#include "resource.h"
+
+IDI_WINMTR ICON "../../WinMTR.ico"
+
+1 RT_MANIFEST "WinMTR.manifest"
+
+IDD_OPTIONS DIALOGEX 0, 0, 260, 215
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "WinMTR2 Options"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Interval (sec):", -1, 14, 14, 82, 12
+    EDITTEXT        IDC_OPT_INTERVAL, 102, 12, 60, 14, ES_AUTOHSCROLL
+
+    LTEXT           "Ping size (bytes):", -1, 14, 34, 82, 12
+    EDITTEXT        IDC_OPT_SIZE, 102, 32, 60, 14, ES_AUTOHSCROLL | ES_NUMBER
+
+    LTEXT           "Max hops (1-64):", -1, 14, 54, 82, 12
+    EDITTEXT        IDC_OPT_MAXHOPS, 102, 52, 60, 14, ES_AUTOHSCROLL | ES_NUMBER
+
+    LTEXT           "Timeout (ms):", -1, 14, 74, 82, 12
+    EDITTEXT        IDC_OPT_TIMEOUT, 102, 72, 60, 14, ES_AUTOHSCROLL | ES_NUMBER
+
+    LTEXT           "TCP/UDP port:", -1, 14, 94, 82, 12
+    EDITTEXT        IDC_OPT_PORT, 102, 92, 60, 14, ES_AUTOHSCROLL | ES_NUMBER
+
+    LTEXT           "HTTP API port (0=off):", -1, 14, 114, 86, 12
+    EDITTEXT        IDC_OPT_METRICS_PORT, 102, 112, 60, 14, ES_AUTOHSCROLL | ES_NUMBER
+
+    LTEXT           "Theme:", -1, 14, 134, 82, 12
+    COMBOBOX        IDC_OPT_THEME, 102, 132, 90, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+
+    AUTOCHECKBOX    "Resolve reverse DNS", IDC_OPT_DNS, 14, 156, 110, 12
+    AUTOCHECKBOX    "Lookup ASN (Cymru)", IDC_OPT_ASN, 132, 156, 110, 12
+
+    PUSHBUTTON      "Clear History", IDC_OPT_CLEAR_HISTORY, 14, 184, 72, 18
+    DEFPUSHBUTTON   "OK", IDOK, 138, 184, 50, 18
+    PUSHBUTTON      "Cancel", IDCANCEL, 196, 184, 50, 18
+END

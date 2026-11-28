@@ -1,0 +1,31 @@
+PackageIdentifier: WinMTR2.WinMTR2
+PackageVersion: 2.0.0
+PackageLocale: en-US
+Publisher: WinMTR2 Contributors
+PackageName: WinMTR2
+License: GPL-2.0
+ShortDescription: Modern dual-stack IPv4/IPv6 network diagnostic tool with dark mode, ECMP visibility, and JSON/Prometheus exports.
+PackageUrl: https://github.com/mrcodetastic/WinMTR2
+Installers:
+  - Architecture: x64
+    InstallerType: zip
+    NestedInstallerType: portable
+    NestedInstallerFiles:
+      - RelativeFilePath: WinMTR.exe
+        PortableCommandAlias: winmtr
+      - RelativeFilePath: winmtr-cli.exe
+        PortableCommandAlias: winmtr-cli
+    InstallerUrl: https://github.com/mrcodetastic/WinMTR2/releases/download/v2.0.0/WinMTR2-x64.zip
+    InstallerSha256: REPLACE_WITH_RELEASE_SHA256
+  - Architecture: arm64
+    InstallerType: zip
+    NestedInstallerType: portable
+    NestedInstallerFiles:
+      - RelativeFilePath: WinMTR.exe
+        PortableCommandAlias: winmtr
+      - RelativeFilePath: winmtr-cli.exe
+        PortableCommandAlias: winmtr-cli
+    InstallerUrl: https://github.com/mrcodetastic/WinMTR2/releases/download/v2.0.0/WinMTR2-ARM64.zip
+    InstallerSha256: REPLACE_WITH_RELEASE_SHA256
+ManifestType: singleton
+ManifestVersion: 1.6.0

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>winmtr2</id>
+    <version>2.0.0</version>
+    <title>WinMTR2</title>
+    <authors>WinMTR2 Contributors</authors>
+    <projectUrl>https://github.com/mrcodetastic/WinMTR2</projectUrl>
+    <licenseUrl>https://www.gnu.org/licenses/old-licenses/gpl-2.0.html</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>Modern dual-stack IPv4/IPv6 WinMTR with native Windows dark mode, ECMP multi-path visibility, ASN lookups, sparklines, headless CLI, and JSON/Prometheus exports.</description>
+    <tags>mtr traceroute ping network diagnostics ipv6 darkmode</tags>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

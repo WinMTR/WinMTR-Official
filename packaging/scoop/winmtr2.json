@@ -1,0 +1,27 @@
+{
+    "version": "2.0.0",
+    "description": "Modern dual-stack IPv4/IPv6 network diagnostic tool with dark mode, ECMP visibility, and JSON/Prometheus exports.",
+    "homepage": "https://github.com/mrcodetastic/WinMTR2",
+    "license": "GPL-2.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/mrcodetastic/WinMTR2/releases/download/v2.0.0/WinMTR2-x64.zip",
+            "hash": "REPLACE_WITH_RELEASE_SHA256"
+        },
+        "arm64": {
+            "url": "https://github.com/mrcodetastic/WinMTR2/releases/download/v2.0.0/WinMTR2-ARM64.zip",
+            "hash": "REPLACE_WITH_RELEASE_SHA256"
+        }
+    },
+    "bin": [
+        "WinMTR.exe",
+        "winmtr-cli.exe"
+    ],
+    "shortcuts": [
+        [
+            "WinMTR.exe",
+            "WinMTR2"
+        ]
+    ],
+    "persist": "winmtr2.json"
+}

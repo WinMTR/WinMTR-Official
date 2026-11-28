@@ -1,90 +1,75 @@
-# WinMTR-Official
+# WinMTR2
 
-Thank you for downloading WinMTR v0.92!
+A modern, dual-stack **C++20** re-engineering of **WinMTR** for network engineers — combining traceroute and continuous ping in a fast, zero-dependency, portable Windows native application and headless CLI.
 
-## About
+Licensed under **GPL v2**.
 
-WinMTR is a free Microsoft Windows visual application that combines the functionality of the traceroute and ping in a single network diagnostic tool. WinMTR is Open Source Software, (barely) maintained by Dragos Manac.
+---
 
-It was started in 2000 by Vasile Laurentiu Stanimir as a clone for the popular Matt's Traceroute (hence MTR) Linux/UNIX utility.
+## What's New in WinMTR2
 
-## License & Redistribution
+### 1. Memory Safety, Concurrency & Accuracy Fixes
+- Eliminated legacy stack/buffer overflows (`strcat(m_lpCmdLine)`, unchecked `pingsize`, fixed `sprintf`/`strcat` export buffers, uninitialized `RegQueryValueEx` size).
+- Fixed classic WinMTR v0.92 statistics bugs (e.g., `Best` staying stuck at `0 ms` when packet #1 timed out, dead `SetWorst` no-op, cross-thread MFC UI access, and mutex misuse).
+- Decoupled, thread-safe C++20 `winmtr-core` engine with RAII resource management.
 
-WinMTR is offered as Open Source Software under GPL v2.
+### 2. Core Networking & Diagnostics
+- **First-Class Dual-Stack IPv4 & IPv6**: Built on `iphlpapi.dll` (`IcmpSendEcho2` / `Icmp6SendEcho2`), `GetAddrInfoW`, and `GetNameInfoW` with `Auto`, `IPv4 (-4)`, and `IPv6 (-6)` modes.
+- **ECMP / Multi-Path & Route-Flap Visibility**: Tracks all responding routers per TTL with expandable ECMP sub-rows and route-change indicators.
+- **Richer Telemetry**: Floating-point RTT/Loss %, **RFC 3550 smoothed Jitter**, **Welford StdDev**, and **Team Cymru DNS ASN lookups**.
+- **Probe Protocols**: Supports **ICMP**, **TCP**, and **UDP** probing with configurable destination port, payload size (16–65500 B), max hops (1–64), and timeout.
+- **Multi-Tabbed Sessions**: Trace multiple endpoints concurrently with **Pause/Resume** and **Reset Stats**.
 
-- [Read more about the licensing conditions](http://www.gnu.org/licenses/gpl-2.0.html)
-- [Download the code](https://github.com/WinMTR/WinMTR-Official)
+### 3. Modern Native Windows UI (Zero MFC)
+- **Windows 10/11 Dark Mode**: Respects system theme (`DWMWA_USE_IMMERSIVE_DARK_MODE` + `DarkMode_Explorer`), plus manual Light / Dark / System selector.
+- **Per-Monitor V2 DPI Awareness & Unicode (UTF-16)** throughout.
+- **Visual Diagnostics**: Color-coded packet loss & latency thresholds and live inline GDI **latency sparklines**.
+- **Right-Click Context Menu**: Copy IP, Copy Hostname, Copy Row, Trace Hop in New Tab, RDAP/WHOIS Lookup, Hop Properties.
+- **Portable Configuration**: Saves settings and LRU host history to `winmtr2.json` alongside the executable (falling back to `%APPDATA%\WinMTR2\winmtr2.json`).
 
-## Installation
+### 4. Structured Exports, Headless CLI & API Hooks
+- **Export Formats**: `mtr --json`-compatible **JSON**, **CSV**, **Markdown** tables, modern escaped **HTML** reports with embedded SVG sparklines, classic ASCII **Text**, **NDJSON** streaming, and **Prometheus** exposition format.
+- **Headless CLI (`winmtr-cli`)**:
+  ```powershell
+  # Run a 20-cycle IPv6 report and output mtr-compatible JSON
+  winmtr-cli -6 -r -c 20 --json example.com
 
-You will get a `.zip` archive containing two folders: `WinMTR-32` and `WinMTR-64`. Both contain two files: `WinMTR.exe` and `README.md`.
+  # TCP probe on port 443, export HTML report with sparklines
+  winmtr-cli -P tcp --port 443 -r -c 15 --html -o report.html example.com
 
-Just extract the `WinMTR.exe` for your platform (32 or 64 bit) and click to run it. If you don't know what version you need, just click on both files and see which one works ;-)
+  # Stream live NDJSON snapshots + expose local HTTP/Prometheus API
+  winmtr-cli --stream-ndjson --metrics-port 9115 1.1.1.1
+  ```
+- **Local HTTP API** (`--metrics-port <port>` or Options dialog, bound to `127.0.0.1`):
+  - `GET /api/v1/snapshot` — Live JSON snapshot
+  - `GET /metrics` — Prometheus metrics (`winmtr_hop_loss_percent`, `winmtr_hop_rtt_avg_ms`, `winmtr_hop_jitter_ms`, etc.)
+  - `GET /health` — Health check
 
-As you can see, WinMTR requires no other installation effort.
+---
 
-**Tip:** You can copy `WinMTR.exe` to `Windows/System32` so it's accessible via the command line (cmd).
+## Building
 
-## Usage
-
-### Visual
-
-1. Start WinMTR
-2. Write the name or IP of the host (e.g. `github.com`)
-3. Press the **Options** button to configure ping size, maximum hops and ping interval (the defaults are OK)
-4. Push the **Start** button and wait
-5. Copy or export the results in text or HTML format — useful if you want to document or file a complaint with your ISP
-6. Click on **Clear History** to remove the hosts you have previously traced
-
-### Command Line
+### Windows (MSVC / Visual Studio 2022)
+```powershell
+cmake -B build -A x64
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
 ```
-winmtr --help        # See available options
-winmtr github.com    # Trace a host
+
+### Cross-Compiling Windows x64 from Linux (MinGW-w64)
+```bash
+cmake -B build-win64 -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake
+cmake --build build-win64
 ```
 
-## Troubleshooting
+### Linux (Core Library, CLI & Unit Tests)
+```bash
+cmake -B build-linux -G Ninja
+cmake --build build-linux
+ctest --test-dir build-linux --output-on-failure
+```
 
-**I type in the address and nothing happens.**
-Usually this has to do with antivirus or firewall applications. Disable them when debugging or using WinMTR, or configure them properly.
+---
 
-**I get an error saying the program cannot be executed.**
-You are running the 64-bit version on a 32-bit platform. Try the `WinMTR.exe` in the `WinMTR_x32` folder.
-
-**I get an error not listed here.**
-Please report it to us to make sure it's not a bug in the application.
-
-## Changelog
-
-| Date | Version | Changes |
-|------|---------|---------|
-| 2025-11-26 | — | Homepage moved to WinMTR.net and development repository to GitHub. Still looking for developers. |
-| 2011-01-31 | v0.92 | Fixed reporting errors for very slow connections |
-| 2011-01-11 | v0.91 | Released under GPL v2 by popular request |
-| 2010-12-24 | v0.9 | Support for 32 and 64 bit OS. Works on Windows 7 as regular user. Various bug fixes. |
-| 2002-01-20 | — | Last entered hosts and options now stored in registry. Moved to SourceForge. |
-| 2001-09-05 | v0.7 | Combo box for host history. Fixed memory leak causing crashes. |
-| 2000-11-27 | v0.6 | Added resizing support and flat buttons |
-| 2000-11-26 | v0.5 | Copy to clipboard, save as text/HTML |
-| 2000-08-03 | v0.4 | Double-click host for detailed info |
-| 2000-08-02 | v0.3 | Fixed ICMP error codes handling |
-| 2000-08-01 | v0.2 | Full command-line support |
-| 2000-07-28 | v0.1 | First release |
-
-## Bug Reports
-
-Let us know if you identify bugs. Please include:
-
-- WinMTR version
-- Operating System and setup details
-
-Before submitting, make sure it's not related to your specific configuration (antivirus, firewalls, etc.).
-
-## Feature Requests
-
-If you need functionality that others could also benefit from, let us know. We'll try to integrate it in future releases.
-
-If you're a developer planning to extend the code, please reach out so we can integrate it into the official tree.
-
-## Contact
-
-Email: contact AT winmtr DOT net
+## Packaging
+Manifest templates for **winget**, **Scoop**, and **Chocolatey** are provided under [`packaging/`](packaging/), alongside automated GitHub Actions CI in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for `x64` and `ARM64` Windows builds and Linux unit tests.
