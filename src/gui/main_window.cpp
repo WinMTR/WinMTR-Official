@@ -402,6 +402,7 @@ void MainWindow::sync_toolbar_from_session() {
     SetWindowTextW(btn_start_, running ? L"Stop" : L"Start");
     SetWindowTextW(btn_pause_, paused ? L"Resume" : L"Pause");
     EnableWindow(btn_pause_, running ? TRUE : FALSE);
+    EnableWindow(btn_closetab_, sessions_.size() > 1 ? TRUE : FALSE);
     EnableWindow(combo_host_, running ? FALSE : TRUE);
     EnableWindow(combo_family_, running ? FALSE : TRUE);
     EnableWindow(combo_proto_, running ? FALSE : TRUE);
