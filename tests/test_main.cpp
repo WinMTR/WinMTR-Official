@@ -139,6 +139,14 @@ void test_stats_and_ecmp() {
     EXPECT_EQ(snap.rtt_history.size(), 5ULL);
     EXPECT_NEAR(snap.rtt_history.front(), 10.0, 0.001);
     EXPECT_NEAR(snap.rtt_history.back(), 25.0, 0.001);
+
+    // TraceStatistics should not emit empty unprobed rows on initial load or after reset
+    TraceStatistics stats(30, 60);
+    EXPECT_TRUE(stats.snapshot().hops.empty());
+    stats.record_probe(ProbeResult{1, true, false, ip_a, 5.0, "OK"});
+    EXPECT_EQ(stats.snapshot().hops.size(), 2ULL);
+    stats.reset_stats();
+    EXPECT_TRUE(stats.snapshot().hops.empty());
 }
 
 void test_cli_parser() {

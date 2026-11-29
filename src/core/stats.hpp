@@ -21,6 +21,7 @@ public:
     HopSnapshot snapshot() const;
     bool has_reached_destination() const noexcept { return reached_destination_; }
     bool has_any_responder() const noexcept { return !responders_.empty(); }
+    uint64_t total_sent() const noexcept { return total_sent_; }
 
 private:
     struct ResponderInternal {

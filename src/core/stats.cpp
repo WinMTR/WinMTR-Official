@@ -257,19 +257,27 @@ TraceSnapshot TraceStatistics::snapshot() const {
     snap.started_epoch_ms = started_epoch_ms_;
     snap.updated_epoch_ms = updated_epoch_ms_;
 
-    int count = static_cast<int>(hops_.size());
+    int count = 0;
     if (destination_ttl_ > 0) {
         count = destination_ttl_;
     } else {
         int last_responsive = 0;
+        int last_probed = 0;
         for (int i = static_cast<int>(hops_.size()) - 1; i >= 0; --i) {
-            if (hops_[static_cast<size_t>(i)].has_any_responder()) {
+            if (last_responsive == 0 && hops_[static_cast<size_t>(i)].has_any_responder()) {
                 last_responsive = i + 1;
+            }
+            if (last_probed == 0 && hops_[static_cast<size_t>(i)].total_sent() > 0) {
+                last_probed = i + 1;
+            }
+            if (last_responsive > 0 && last_probed > 0) {
                 break;
             }
         }
         if (last_responsive > 0) {
             count = std::min(static_cast<int>(hops_.size()), last_responsive + 1);
+        } else {
+            count = last_probed;
         }
     }
 
