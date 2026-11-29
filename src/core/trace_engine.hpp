@@ -38,8 +38,8 @@ public:
     void resume();
     void reset_stats();
 
-    bool is_running() const noexcept { return running_.load(); }
-    bool is_paused() const noexcept { return paused_.load(); }
+    bool is_running() const noexcept;
+    bool is_paused() const noexcept;
 
     TraceSnapshot snapshot() const;
     void set_update_callback(UpdateCallback cb);
@@ -48,36 +48,42 @@ public:
     void wait();
 
 private:
-    std::unique_ptr<IProber> prober_;
-    TraceStatistics stats_;
-    DnsAsnCache dns_cache_;
+    struct SharedCore {
+        std::shared_ptr<IProber> prober;
+        TraceStatistics stats;
+        DnsAsnCache dns_cache;
+        mutable std::mutex cb_mutex;
+        UpdateCallback update_cb;
+    };
 
-    TraceConfig config_;
-    IpAddress resolved_target_;
+    struct RunState {
+        TraceConfig config;
+        IpAddress resolved_target;
 
-    std::atomic<bool> running_{false};
-    std::atomic<bool> paused_{false};
-    std::atomic<bool> stop_requested_{false};
+        std::atomic<bool> running{true};
+        std::atomic<bool> paused{false};
+        std::atomic<bool> stop_requested{false};
 
-    mutable std::mutex cb_mutex_;
-    UpdateCallback update_cb_;
+        std::mutex state_mutex;
+        std::condition_variable state_cv;
 
-    std::mutex state_mutex_;
-    std::condition_variable state_cv_;
+        std::mutex dns_mutex;
+        std::condition_variable dns_cv;
+        std::vector<std::pair<int, IpAddress>> dns_queue;
+        std::unordered_set<std::string> dns_enqueued;
+    };
+
+    std::shared_ptr<SharedCore> core_;
+    mutable std::mutex run_mutex_;
+    std::shared_ptr<RunState> current_run_;
 
     std::thread coordinator_thread_;
-
-    // Async DNS/ASN worker queue
-    std::mutex dns_mutex_;
-    std::condition_variable dns_cv_;
-    std::vector<std::pair<int, IpAddress>> dns_queue_;
-    std::unordered_set<std::string> dns_enqueued_;
     std::thread dns_thread_;
 
-    void coordinator_loop();
-    void dns_worker_loop();
-    void enqueue_enrichment(int ttl, const IpAddress& ip);
-    void notify_update();
+    static void coordinator_loop(std::shared_ptr<SharedCore> core, std::shared_ptr<RunState> run);
+    static void dns_worker_loop(std::shared_ptr<SharedCore> core, std::shared_ptr<RunState> run);
+    static void enqueue_enrichment(const std::shared_ptr<RunState>& run, int ttl, const IpAddress& ip);
+    static void notify_update(const std::shared_ptr<SharedCore>& core, const std::shared_ptr<RunState>& run);
 };
 
 } // namespace winmtr

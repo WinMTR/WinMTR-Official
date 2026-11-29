@@ -168,9 +168,9 @@ void MainWindow::create_controls() {
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
         0, 0, 60, 26, hwnd_, reinterpret_cast<HMENU>(IDC_BTN_NEWTAB), hinst_, nullptr);
 
-    btn_closetab_ = CreateWindowExW(0, WC_BUTTONW, L"Close",
+    btn_closetab_ = CreateWindowExW(0, WC_BUTTONW, L"- Tab",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
-        0, 0, 58, 26, hwnd_, reinterpret_cast<HMENU>(IDC_BTN_CLOSETAB), hinst_, nullptr);
+        0, 0, 60, 26, hwnd_, reinterpret_cast<HMENU>(IDC_BTN_CLOSETAB), hinst_, nullptr);
 
     btn_export_ = CreateWindowExW(0, WC_BUTTONW, L"Export \u25BE",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
@@ -245,7 +245,7 @@ void MainWindow::layout_controls(int width, int height) {
     const int w_pause  = scale(68);
     const int w_reset  = scale(60);
     const int w_newtab = scale(58);
-    const int w_close  = scale(56);
+    const int w_close  = scale(58);
     const int w_export = scale(76);
     const int w_opts   = scale(68);
     const int gap = scale(6);
@@ -998,10 +998,13 @@ LRESULT MainWindow::on_message(UINT msg, WPARAM wp, LPARAM lp) {
             }
             break;
         }
+        case DM_GETDEFID:
+            return MAKELRESULT(IDC_BTN_START, DC_HASDEFID);
         case WM_COMMAND: {
             int id = LOWORD(wp);
             auto* s = current_session();
             switch (id) {
+                case IDOK:
                 case IDC_BTN_START:    on_start_stop(); return 0;
                 case IDC_BTN_PAUSE:    on_pause_resume(); return 0;
                 case IDC_BTN_RESET:    on_reset(); return 0;

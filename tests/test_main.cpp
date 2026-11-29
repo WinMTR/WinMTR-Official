@@ -392,6 +392,46 @@ void test_trace_engine_and_http_api() {
     }
 }
 
+class SlowProber final : public winmtr::IProber {
+public:
+    winmtr::ProbeResult probe(const winmtr::IpAddress& target, int ttl, const winmtr::TraceConfig&) override {
+        std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+        winmtr::ProbeResult r;
+        r.ttl = ttl;
+        r.received = true;
+        r.reached_destination = true;
+        r.responder = target;
+        r.rtt_ms = 1500.0;
+        return r;
+    }
+};
+
+void test_trace_engine_immediate_stop() {
+    using namespace winmtr;
+
+    auto slow = std::make_unique<SlowProber>();
+    TraceEngine engine(std::move(slow));
+
+    TraceConfig cfg;
+    cfg.target = "203.0.113.51";
+    cfg.interval_sec = 1.0;
+    cfg.max_hops = 5;
+    cfg.resolve_dns = false;
+    cfg.lookup_asn = false;
+
+    auto dst = *IpAddress::parse("203.0.113.51");
+    EXPECT_TRUE(engine.start_resolved(cfg, dst));
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+
+    auto t0 = std::chrono::steady_clock::now();
+    engine.stop();
+    auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - t0).count();
+
+    EXPECT_TRUE(!engine.is_running());
+    EXPECT_TRUE(elapsed_ms < 200);
+}
+
 } // namespace
 
 int main() {
@@ -407,6 +447,7 @@ int main() {
     test_exporters();
     test_config_store();
     test_trace_engine_and_http_api();
+    test_trace_engine_immediate_stop();
 
 #ifdef _WIN32
     WSACleanup();
