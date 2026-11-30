@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  linux-tests:
+    name: Linux Unit Tests (GCC)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build -j
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure
+
+  windows-build:
+    name: Windows MSVC (${{ matrix.arch }})
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        arch: [ x64, ARM64 ]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -A ${{ matrix.arch }}
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Run CTest (x64)
+        if: matrix.arch == 'x64'
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Package portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item build/Release/WinMTR.exe dist/
+          Copy-Item build/Release/winmtr-cli.exe dist/
+          Copy-Item README.md dist/
+          Compress-Archive -Path dist/* -DestinationPath "WinMTR2-${{ matrix.arch }}.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinMTR2-${{ matrix.arch }}
+          path: WinMTR2-${{ matrix.arch }}.zip
